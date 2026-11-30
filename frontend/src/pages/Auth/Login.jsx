@@ -236,7 +236,11 @@ const Login = () => {
                 setIdentifier(e.target.value);
                 if (statusMessage.text) setStatusMessage({ type: '', text: '' });
               }}
-              placeholder="e.g. name@hospital.org or MED-PT-100234"
+              placeholder={
+                selectedRole === 'receptionist'
+                  ? 'e.g. name@hospital.org or MED-REC-1001'
+                  : 'e.g. name@hospital.org or MED-PT-100234'
+              }
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 transition"
             />
           </div>

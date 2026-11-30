@@ -1,10 +1,10 @@
 import React from 'react'
-import HospitalComponent from '../../components/HospitalComponent/HospitalComponent.jsx'
+import HomePage from '../../components/HospitalComponent/HomePage'
 
 const Hospital = () => {
   return (
     <div>
-        <HospitalComponent />
+        <HomePage />
     </div>
   )
 }

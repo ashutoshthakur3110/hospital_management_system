@@ -20,7 +20,7 @@ const AuthLayout = () => {
             ? 'flex items-stretch p-0'
             : isLoginPage
               ? 'flex items-center justify-center bg-[#f4f9f2] p-4 sm:p-6 lg:p-10'
-              : 'flex items-stretch bg-[#f4f9f2] p-0'
+              : 'w-full bg-[#f4f9f2] p-0'
         }`}
       >
         <Outlet />

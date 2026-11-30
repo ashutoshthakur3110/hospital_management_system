@@ -71,6 +71,8 @@ export const AuthProvider = ({ children }) => {
       };
     }
 
+    const isReceptionist =
+      userData.role === 'staff' && userData.staffRole === 'reception';
     const isHospitalStaff =
       userData.role === 'staff' &&
       ['reception', 'billing'].includes(userData.staffRole);
@@ -79,7 +81,9 @@ export const AuthProvider = ({ children }) => {
         ? 'MED-PAT-'
         : userData.role === 'doctor'
           ? 'MED-DOC-'
-          : isHospitalStaff
+          : isReceptionist
+            ? 'MED-REC-'
+            : isHospitalStaff
             ? 'MED-STF-'
             : 'MED-';
 
@@ -89,8 +93,8 @@ export const AuthProvider = ({ children }) => {
 
         const idNumber = Number(user.id.slice(prefix.length));
         return Number.isInteger(idNumber) ? Math.max(maxId, idNumber) : maxId;
-      }, 0) + 1;
-    const generatedId = isHospitalStaff
+      }, isReceptionist ? 1000 : 0) + 1;
+    const generatedId = isHospitalStaff && !isReceptionist
       ? `${prefix}${Math.floor(100000 + Math.random() * 900000)}`
       : `${prefix}${nextIdNumber}`;
 
