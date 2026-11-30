@@ -21,7 +21,7 @@ export const AppRoutes = createBrowserRouter([
         element: <Login />,
       },
       {
-        path: '/patient',
+        path: '/patient/*',
         element: <Patient />,
       },
       {

@@ -1,7 +1,11 @@
 const THEME_STORAGE_KEY = 'medcare-theme';
 
-export const getTheme = () =>
-  window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+export const getTheme = (defaultTheme = 'light') => {
+  const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return savedTheme === 'dark' || savedTheme === 'light'
+    ? savedTheme
+    : defaultTheme;
+};
 
 export const applyTheme = (theme) => {
   if (theme !== 'light' && theme !== 'dark') {

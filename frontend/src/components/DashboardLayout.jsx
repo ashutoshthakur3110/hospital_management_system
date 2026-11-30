@@ -37,11 +37,21 @@ const TypewriterText = ({ text }) => {
   );
 };
 
-const DashboardLayout = ({ section, description, children }) => {
+const DashboardLayout = ({
+  section,
+  description,
+  children,
+  headerActions,
+  showWelcome = true,
+  variant,
+}) => {
+  const isPatientDashboard = variant === 'patient';
   const { currentUser, logoutUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState(getTheme);
+  const [theme, setTheme] = useState(() =>
+    getTheme(isPatientDashboard ? 'dark' : 'light')
+  );
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const profileButtonRef = useRef(null);
@@ -76,24 +86,34 @@ const DashboardLayout = ({ section, description, children }) => {
   }
 
   const homeRoute = getRoleHomeRoute(currentUser);
-  if (homeRoute !== location.pathname) {
+  const isPatientSubpage =
+    currentUser.role === 'patient' &&
+    location.pathname.startsWith(`${homeRoute}/`);
+  if (homeRoute !== location.pathname && !isPatientSubpage) {
     return <Navigate to={homeRoute} replace />;
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#f4f9f2] text-slate-800 dark:bg-slate-950 dark:text-slate-100">
+    <div
+      className={`min-h-screen w-full bg-[#f4f9f2] text-slate-800 dark:bg-slate-950 dark:text-slate-100 ${
+        isPatientDashboard && theme === 'dark' ? 'dark' : ''
+      }`}
+    >
       <header className="border-b border-emerald-900/10 bg-white/80 dark:border-slate-700 dark:bg-slate-900">
         <div className="flex w-full items-center justify-between px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-900 text-white">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4m8-8a8 8 0 100 16 8 8 0 000-16z" />
-              </svg>
+          <div className="flex min-w-0 flex-wrap items-center gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-900 text-white">
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4m8-8a8 8 0 100 16 8 8 0 000-16z" />
+                </svg>
+              </div>
+              <div>
+                <p className="font-semibold tracking-tight text-emerald-950">MedCare</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{section}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-semibold tracking-tight text-emerald-950">MedCare</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{section}</p>
-            </div>
+            {headerActions}
           </div>
           <div ref={profileMenuRef} className="relative">
             <button
@@ -180,17 +200,19 @@ const DashboardLayout = ({ section, description, children }) => {
       </header>
 
       <main className="w-full px-5 py-10 sm:px-8 sm:py-14">
-        <div className="mb-9">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800 dark:text-emerald-300">
-            {section}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#13251b] dark:text-slate-100 sm:text-4xl">
-            Welcome, <TypewriterText key={fullName} text={fullName} />
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-            {description}
-          </p>
-        </div>
+        {showWelcome && (
+          <div className="mb-9">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800 dark:text-emerald-300">
+              {section}
+            </p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#13251b] dark:text-slate-100 sm:text-4xl">
+              Welcome, <TypewriterText key={fullName} text={fullName} />
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {description}
+            </p>
+          </div>
+        )}
 
         {children}
       </main>
