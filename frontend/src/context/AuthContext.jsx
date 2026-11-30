@@ -111,7 +111,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Login user
-  const loginUser = ({ identifier, password, role }) => {
+  const loginUser = ({ identifier, password, role, staffRole }) => {
     const cleanId = (identifier || '').trim().toLowerCase();
     const cleanPassword = (password || '').trim();
 
@@ -144,6 +144,13 @@ export const AuthProvider = ({ children }) => {
       return {
         success: false,
         message: `Role mismatch: This account is registered as "${foundUser.role.toUpperCase()}", not "${role.toUpperCase()}". Please switch the role tab.`,
+      };
+    }
+
+    if (staffRole && foundUser.staffRole !== staffRole) {
+      return {
+        success: false,
+        message: `This account is registered for the "${foundUser.staffRole || 'other'}" role, not "${staffRole}". Please switch the role tab.`,
       };
     }
 

@@ -13,6 +13,12 @@ const Login = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+  const selectedRoleLabel = {
+    patient: 'Patient',
+    doctor: 'Doctor',
+    receptionist: 'Receptionist',
+    medical: 'Medical',
+  }[selectedRole];
 
   useEffect(() => {
     if (!currentUser) return undefined;
@@ -45,10 +51,17 @@ const Login = () => {
     }
 
     // Evaluate credentials against Context
+    const staffRole =
+      selectedRole === 'receptionist'
+        ? 'reception'
+        : selectedRole === 'medical'
+          ? 'pharmacy'
+          : undefined;
     const result = loginUser({
       identifier: identifier.trim(),
       password: password.trim(),
-      role: selectedRole,
+      role: staffRole ? 'staff' : selectedRole,
+      staffRole,
     });
 
     if (!result.success) {
@@ -139,7 +152,7 @@ const Login = () => {
           <span className="font-semibold text-emerald-950">MedCare</span>
         </div>
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
-          {selectedRole} access
+          {selectedRoleLabel} access
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-[#13251b] sm:text-4xl">
           Welcome back
@@ -154,15 +167,17 @@ const Login = () => {
         <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
           Sign in as
         </label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             { id: 'patient', label: 'Patient' },
             { id: 'doctor', label: 'Doctor' },
-            { id: 'staff', label: 'Staff' },
+            { id: 'receptionist', label: 'Receptionist' },
+            { id: 'medical', label: 'Medical' },
           ].map((role) => (
             <button
               key={role.id}
               type="button"
+              aria-pressed={selectedRole === role.id}
               onClick={() => {
                 setSelectedRole(role.id);
                 setStatusMessage({ type: '', text: '' });
@@ -292,7 +307,7 @@ const Login = () => {
             type="submit"
             className="w-full rounded-lg bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-950 active:bg-black cursor-pointer"
           >
-            Sign In to {selectedRole === 'patient' ? 'Patient' : selectedRole === 'doctor' ? 'Doctor' : 'Staff'} Portal
+            Sign In to {selectedRoleLabel} Portal
           </button>
         </div>
       </form>

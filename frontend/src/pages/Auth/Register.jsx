@@ -27,11 +27,12 @@ const Register = () => {
     licenseNumber: '',
     qualifications: '',
     experienceYears: '',
-    // Staff
-    staffRole: '',
+    // Hospital and medical staff
     staffId: '',
     agreeToTerms: false,
   });
+  const isStaffRole = ['receptionist', 'medical'].includes(selectedRole);
+  const staffRole = selectedRole === 'receptionist' ? 'reception' : 'pharmacy';
 
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -148,16 +149,11 @@ const Register = () => {
         setErrorMessage('Medical license number could not be verified.');
         return;
       }
-    } else if (selectedRole === 'staff') {
-      if (!formData.staffRole) {
-        setErrorMessage('Please select your hospital department/role.');
-        return;
-      }
     }
 
     // Store in AuthContext
     const result = registerUser({
-      role: selectedRole,
+      role: isStaffRole ? 'staff' : selectedRole,
       fullName: formData.fullName.trim(),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
@@ -174,8 +170,8 @@ const Register = () => {
         qualifications: formData.qualifications,
         experienceYears: formData.experienceYears,
       }),
-      ...(selectedRole === 'staff' && {
-        staffRole: formData.staffRole,
+      ...(isStaffRole && {
+        staffRole,
         staffId: formData.staffId,
       }),
     });
@@ -201,19 +197,23 @@ const Register = () => {
               <span className="font-semibold text-emerald-950">MedCare</span>
             </div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
-              {selectedRole === 'staff' ? 'Staff access' : `${selectedRole} access`}
+              {selectedRole === 'receptionist' ? 'Receptionist access' : `${selectedRole} access`}
             </p>
             <h1 className="text-3xl font-semibold tracking-tight text-[#13251b] sm:text-4xl">
-              {selectedRole === 'staff'
-                ? 'Create your workspace'
-                : selectedRole === 'doctor'
-                  ? 'Join your care team'
-                  : 'Create your account'}
+              {selectedRole === 'receptionist'
+                ? 'Join your hospital team'
+                : selectedRole === 'medical'
+                  ? 'Join your medical team'
+                  : selectedRole === 'doctor'
+                    ? 'Join your care team'
+                    : 'Create your account'}
             </h1>
             <p className="mt-3 max-w-md text-sm leading-6 text-slate-600">
-              {selectedRole === 'staff'
-                ? 'Set up a calm, connected home for your hospital team.'
-                : 'Create your profile to access care, appointments, and records.'}
+              {selectedRole === 'receptionist'
+                ? 'Create a receptionist account to support your hospital front desk.'
+                : selectedRole === 'medical'
+                  ? 'Create an account to support pharmacy and medical services.'
+                  : 'Create your profile to access care, appointments, and records.'}
             </p>
           </div>
 
@@ -222,15 +222,17 @@ const Register = () => {
         <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
           Create account as
         </label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             { id: 'patient', label: 'Patient' },
             { id: 'doctor', label: 'Doctor' },
-            { id: 'staff', label: 'Staff / Pharmacy' },
+            { id: 'receptionist', label: 'Receptionist' },
+            { id: 'medical', label: 'Medical' },
           ].map((role) => (
             <button
               key={role.id}
               type="button"
+              aria-pressed={selectedRole === role.id}
               onClick={() => {
                 setSelectedRole(role.id);
                 setErrorMessage('');
@@ -262,7 +264,13 @@ const Register = () => {
         {/* Full Name */}
         <div>
           <label className="block text-sm font-semibold text-slate-700 mb-1">
-            {selectedRole === 'doctor' ? 'Doctor Full Name' : selectedRole === 'staff' ? 'Staff Full Name' : 'Full Name'}
+            {selectedRole === 'doctor'
+              ? 'Doctor Full Name'
+              : selectedRole === 'receptionist'
+                ? 'Receptionist Full Name'
+                : selectedRole === 'medical'
+                  ? 'Medical Staff Full Name'
+                  : 'Full Name'}
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -278,9 +286,9 @@ const Register = () => {
               placeholder={
                 selectedRole === 'doctor'
                   ? 'e.g. Dr. Ashutosh thakur'
-                  : selectedRole === 'staff'
-                  ? 'e.g. Naman Shrivastava'
-                  : 'e.g. Ujjwal Verma'
+                  : selectedRole === 'receptionist' || selectedRole === 'medical'
+                    ? 'e.g. Naman Shrivastava'
+                    : 'e.g. Ujjwal Verma'
               }
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
             />
@@ -484,38 +492,28 @@ const Register = () => {
           </>
         )}
 
-        {/* ================= STAFF / PHARMACY FIELDS ================= */}
-        {selectedRole === 'staff' && (
+        {/* ================= HOSPITAL AND MEDICAL STAFF FIELDS ================= */}
+        {isStaffRole && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Hospital Department / Role <span className="text-rose-500">*</span>
-              </label>
-              <select
-                name="staffRole"
-                value={formData.staffRole}
-                onChange={handleInputChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
-              >
-                <option value="">Select Role / Department</option>
-                <option value="pharmacy">Pharmacy & Dispensary</option>
-                <option value="laboratory">Laboratory & Pathology</option>
-                <option value="nursing">Nursing & Ward</option>
-                <option value="reception">Reception / Front Desk</option>
-                <option value="billing">Billing & Administration</option>
-              </select>
+              <span className="block text-sm font-semibold text-slate-700 mb-1">
+                {selectedRole === 'receptionist' ? 'Hospital Role' : 'Medical Role'}
+              </span>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900">
+                {selectedRole === 'receptionist' ? 'Receptionist / Front Desk' : 'Medical / Pharmacy'}
+              </div>
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Staff / Employee ID
+                Employee ID
               </label>
               <input
                 type="text"
                 name="staffId"
                 value={formData.staffId}
                 onChange={handleInputChange}
-                placeholder="e.g. STF-84910 or LIC-2024"
+                placeholder="Optional"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
             </div>
@@ -676,7 +674,13 @@ const Register = () => {
             type="submit"
             className="w-full rounded-lg bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-950 active:bg-black cursor-pointer"
           >
-            Create {selectedRole === 'patient' ? 'Patient' : selectedRole === 'doctor' ? 'Doctor' : 'Staff'} Account
+            Create {selectedRole === 'patient'
+              ? 'Patient'
+              : selectedRole === 'doctor'
+                ? 'Doctor'
+                : selectedRole === 'receptionist'
+                  ? 'Receptionist'
+                  : 'Medical'} Account
           </button>
         </div>
       </form>
