@@ -1,5 +1,12 @@
-import PatientComponent from '../../components/PatientComponent/PatientComponent.jsx';
+import React from 'react'
+import PatientComponent from '../../components/PatientComponent/PatientComponent.jsx'
 
-const Patient = () => <PatientComponent />;
+const Patient = () => {
+  return (
+    <div>
+        <PatientComponent/>
+    </div>
+  )
+}
 
-export default Patient;
+export default Patient

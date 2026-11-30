@@ -1,5 +1,12 @@
-import DocterComponent from '../../components/DocterComponent/DocterComponent.jsx';
+import React from 'react'
+import DocterComponent from '../../components/DocterComponent/DocterComponent.jsx'
 
-const Docter = () => <DocterComponent />;
+const Docter = () => {
+  return (
+    <div>
+        <DocterComponent/>
+    </div>
+  )
+}
 
-export default Docter;
+export default Docter

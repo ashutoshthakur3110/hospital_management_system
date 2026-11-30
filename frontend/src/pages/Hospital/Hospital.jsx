@@ -1,5 +1,5 @@
 import React from 'react'
-import HospitalComponent from '../../components/DocterComponent/DocterComponent.jsx'
+import HospitalComponent from '../../components/HospitalComponent/HospitalComponent.jsx'
 
 const Hospital = () => {
   return (
