@@ -6,9 +6,9 @@ const DoctorAvatar = ({ doctor }) => {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-full bg-slate-800">
+    <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
       {imageFailed ? (
-        <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-200">
+        <span className="flex h-full items-center justify-center text-2xl font-semibold text-slate-700 dark:text-slate-200">
           {getInitials(doctor.name)}
         </span>
       ) : (
@@ -43,11 +43,11 @@ const DoctorDirectory = ({ doctors }) => (
       {doctors.map((doctor) => (
         <article
           key={doctor.id}
-          className="flex min-h-80 flex-col items-center rounded-xl border border-slate-800 bg-[#050812] px-5 py-5 text-center text-white shadow-sm shadow-black/20"
+          className="flex min-h-80 flex-col items-center rounded-xl border border-emerald-900/10 bg-white px-5 py-5 text-center text-slate-900 shadow-sm shadow-emerald-950/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/20"
         >
           <DoctorAvatar doctor={doctor} />
           <h2 className="mt-4 text-lg font-semibold">{doctor.name}</h2>
-          <p className="mt-2 min-h-6 text-sm text-slate-400">
+          <p className="mt-2 min-h-6 text-sm text-slate-600 dark:text-slate-400">
             {doctor.specialty}
           </p>
           <div
@@ -76,7 +76,7 @@ const DoctorDirectory = ({ doctors }) => (
                 </svg>
               ))}
             </span>
-            <span className="text-sm text-slate-400">
+            <span className="text-sm text-slate-600 dark:text-slate-400">
               {doctor.rating.toFixed(1)} ({doctor.reviews} reviews)
             </span>
           </div>
@@ -84,7 +84,7 @@ const DoctorDirectory = ({ doctors }) => (
             to="/patient/messages"
             state={{ doctorId: doctor.id, doctorName: doctor.name }}
             aria-label={`Chat with ${doctor.name}`}
-            className="mt-auto w-32 rounded-md bg-white px-4 py-2.5 text-sm font-medium text-slate-950 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            className="mt-auto w-32 rounded-md bg-emerald-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 dark:focus-visible:ring-offset-slate-900"
           >
             Chat
           </Link>

@@ -50,7 +50,7 @@ const DashboardLayout = ({
   const location = useLocation();
   const navigate = useNavigate();
   const [theme, setTheme] = useState(() =>
-    getTheme(isPatientDashboard ? 'dark' : 'light')
+    getTheme(isPatientDashboard ? 'light' : 'dark')
   );
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);

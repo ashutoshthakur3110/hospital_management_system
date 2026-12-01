@@ -5,14 +5,23 @@ import doctorDirectory from '../../data/doctors.json';
 import DoctorDirectory from './DoctorDirectory.jsx';
 import MedicalHistory from './MedicalHistory.jsx';
 import PatientMessages from './PatientMessages.jsx';
+import PatientMessagesButton from './PatientMessagesButton.jsx';
 import PatientNavigation from './PatientNavigation.jsx';
 import PatientOverview from './PatientOverview.jsx';
+import PatientConsultationForm from './PatientConsultationForm.jsx';
+import PatientConsultations from './PatientConsultations.jsx';
 import { patientSections } from './patientSections.js';
 
 const PatientComponent = () => {
-  const { currentUser, registeredUsers } = useAuth();
+  const { currentUser, registeredUsers, consultationRequests } = useAuth();
   const { pathname, state: routeState } = useLocation();
-  const activeSection = patientSections.find(({ path }) => path === pathname);
+  const isConsultationForm = pathname === '/patient/consultation/new';
+  const isMessagesPage = pathname === '/patient/messages';
+  const activeSection =
+    patientSections.find(({ path }) => path === pathname) ||
+    (isConsultationForm
+      ? patientSections.find(({ id }) => id === 'consultations')
+      : undefined);
   const medicalHistory = Array.isArray(currentUser?.medicalHistory)
     ? currentUser.medicalHistory
     : [];
@@ -26,17 +35,40 @@ const PatientComponent = () => {
   const pharmacists = careProviders.filter(
     (user) => user.staffRole === 'pharmacy'
   );
+  const consultationDoctors = [
+    ...doctorDirectory.map((doctor) => ({
+      id: doctor.id,
+      fullName: doctor.name,
+      specialization: doctor.specialty,
+    })),
+    ...doctors,
+  ];
 
-  if (pathname !== '/patient' && !activeSection) {
+  if (
+    pathname !== '/patient' &&
+    !activeSection &&
+    !isConsultationForm &&
+    !isMessagesPage
+  ) {
     return <Navigate to="/patient" replace />;
   }
 
   let pageContent;
-  if (activeSection?.id === 'doctor') {
+  if (isConsultationForm) {
+    pageContent = <PatientConsultationForm doctors={consultationDoctors} />;
+  } else if (activeSection?.id === 'doctor') {
     pageContent = <DoctorDirectory doctors={doctorDirectory} />;
   } else if (activeSection?.id === 'medical-history') {
     pageContent = <MedicalHistory records={medicalHistory} />;
-  } else if (activeSection?.id === 'messages') {
+  } else if (activeSection?.id === 'consultations') {
+    pageContent = (
+      <PatientConsultations
+        requests={consultationRequests.filter(
+          (request) => request.patientId === currentUser?.id
+        )}
+      />
+    );
+  } else if (isMessagesPage) {
     pageContent = (
       <PatientMessages
         messages={messages}
@@ -48,7 +80,6 @@ const PatientComponent = () => {
       <PatientOverview
         doctors={doctors}
         pharmacists={pharmacists}
-        disease={currentUser?.disease}
       />
     );
   }
@@ -61,6 +92,7 @@ const PatientComponent = () => {
       variant="patient"
     >
       {pageContent}
+      {!isMessagesPage && <PatientMessagesButton />}
     </DashboardLayout>
   );
 };

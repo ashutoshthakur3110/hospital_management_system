@@ -1,5 +1,11 @@
 export const patientSections = [
   {
+    id: 'home',
+    label: 'Home',
+    path: '/patient',
+    icon: 'M3 10.5 12 3l9 7.5M5 9v12h14V9M9 21v-6h6v6',
+  },
+  {
     id: 'doctor',
     label: 'Doctors',
     path: '/patient/doctor',
@@ -12,10 +18,10 @@ export const patientSections = [
     icon: 'M8 3h7l5 5v13H8a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5M9 13h6m-6 4h6',
   },
   {
-    id: 'messages',
-    label: 'Messages',
-    path: '/patient/messages',
-    icon: 'M21 11.5a8.5 8.5 0 01-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1121 11.5z',
+    id: 'consultations',
+    label: 'Consultations',
+    path: '/patient/consultations',
+    icon: 'M8 12h8m-8 4h5m5 5H6a2 2 0 01-2-2V5a2 2 0 012-2h8l5 5v11a2 2 0 01-2 2zM14 3v5h5',
   },
 ];
 

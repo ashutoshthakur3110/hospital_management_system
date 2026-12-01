@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { formatDate, sectionCardClass } from './patientSections.js';
 
 const PatientMessages = ({ messages, doctorName }) => (
@@ -7,9 +8,17 @@ const PatientMessages = ({ messages, doctorName }) => (
         <h1 id="messages-heading" className="text-lg font-semibold">
           {doctorName ? `Chat with ${doctorName}` : 'Messages'}
         </h1>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-          {messages.length}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+            {messages.length}
+          </span>
+          <Link
+            to="/patient"
+            className="text-sm font-semibold text-emerald-800 hover:text-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-300 dark:hover:text-emerald-100"
+          >
+            Back
+          </Link>
+        </div>
       </div>
       {messages.length === 0 ? (
         <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 dark:bg-slate-800 dark:text-slate-300">

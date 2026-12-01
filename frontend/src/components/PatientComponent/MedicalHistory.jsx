@@ -1,21 +1,23 @@
+import { Link } from 'react-router-dom';
 import { formatDate, sectionCardClass } from './patientSections.js';
 
 const MedicalHistory = ({ records }) => (
   <section aria-labelledby="medical-history-heading">
     <article className={sectionCardClass}>
       <div className="flex items-center justify-between gap-3">
-        <h1 id="medical-history-heading" className="text-lg font-semibold">
-          Medical history
-        </h1>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-          {records.length} {records.length === 1 ? 'record' : 'records'}
-        </span>
       </div>
       {records.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          Doctor-shared visit notes and medical history will appear here when
-          available.
-        </p>
+        <div>
+          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300 align:center justify:center">
+            No medical history.
+          </p>
+          <Link
+            to="/patient/consultation/new"
+            className="mt-4 inline-flex rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 absolute top-36 right-20"
+          >
+            Consult with a doctor
+          </Link>
+        </div>
       ) : (
         <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-700">
           {records.map((record, index) => (
@@ -45,6 +47,13 @@ const MedicalHistory = ({ records }) => (
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600 dark:text-slate-300">
                   {[record.notes, record.treatment].filter(Boolean).join(' · ')}
                 </p>
+              )}
+              {record.imageData && (
+                <img
+                  src={record.imageData}
+                  alt={`Consultation image for ${record.diagnosis || record.title}`}
+                  className="mt-3 max-h-64 max-w-full rounded-xl object-contain"
+                />
               )}
             </li>
           ))}

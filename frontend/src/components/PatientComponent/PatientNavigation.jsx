@@ -7,8 +7,7 @@ const PatientNavigation = ({ activeSection }) => (
     aria-label="Patient dashboard navigation"
   >
     {patientSections.map(({ id, label, path, icon }) => {
-      const isActive =
-        activeSection?.id === id || (!activeSection && id === 'doctor');
+      const isActive = activeSection?.id === id;
 
       return (
         <Link
