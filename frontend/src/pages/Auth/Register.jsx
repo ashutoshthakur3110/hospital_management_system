@@ -22,6 +22,7 @@ const Register = () => {
     gender: '',
     dateOfBirth: '',
     emergencyPhone: '',
+    disease: '',
     // Doctor
     specialization: '',
     licenseNumber: '',
@@ -163,6 +164,7 @@ const Register = () => {
         gender: formData.gender,
         dateOfBirth: formData.dateOfBirth,
         emergencyPhone: formData.emergencyPhone,
+        disease: formData.disease.trim(),
       }),
       ...(selectedRole === 'doctor' && {
         specialization: formData.specialization,
@@ -412,6 +414,24 @@ const Register = () => {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
                 />
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="disease"
+                className="block text-sm font-semibold text-slate-700 mb-1"
+              >
+                Current Disease or Condition
+              </label>
+              <input
+                id="disease"
+                type="text"
+                name="disease"
+                value={formData.disease}
+                onChange={handleInputChange}
+                placeholder="Enter a current disease or condition, if any"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
+              />
             </div>
           </>
         )}
