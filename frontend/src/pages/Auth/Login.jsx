@@ -12,6 +12,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
   const selectedRoleLabel = {
     patient: 'Patient',
@@ -31,7 +32,7 @@ const Login = () => {
   }, [currentUser, navigate]);
 
   // Handle Login Evaluation
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!identifier.trim()) {
@@ -50,30 +51,31 @@ const Login = () => {
       return;
     }
 
-    // Evaluate credentials against Context
     const staffRole =
       selectedRole === 'receptionist'
         ? 'reception'
         : selectedRole === 'medical'
           ? 'pharmacy'
           : undefined;
-    const result = loginUser({
-      identifier: identifier.trim(),
-      password: password.trim(),
-      role: staffRole ? 'staff' : selectedRole,
-      staffRole,
-    });
-
-    if (!result.success) {
-      setStatusMessage({
-        type: 'error',
-        text: result.message,
+    setIsSubmitting(true);
+    try {
+      const result = await loginUser({
+        identifier: identifier.trim(),
+        password,
+        role: staffRole ? 'staff' : selectedRole,
+        staffRole,
       });
-    } else {
       setStatusMessage({
         type: 'success',
         text: result.message,
       });
+    } catch (error) {
+      setStatusMessage({
+        type: 'error',
+        text: error.message,
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -238,7 +240,9 @@ const Login = () => {
               }}
               placeholder={
                 selectedRole === 'receptionist'
-                  ? 'e.g. name@hospital.org or MED-REC-1001'
+                  ? 'e.g. name@hospital.org or your receptionist ID'
+                  : selectedRole === 'medical'
+                    ? 'e.g. name@hospital.org or your medical staff ID'
                   : 'e.g. name@hospital.org or MED-PT-100234'
               }
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 transition"
@@ -309,9 +313,10 @@ const Login = () => {
         <div className="pt-2">
           <button
             type="submit"
+            disabled={isSubmitting}
             className="w-full rounded-lg bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-950 active:bg-black cursor-pointer"
           >
-            Sign In to {selectedRoleLabel} Portal
+            {isSubmitting ? 'Signing in...' : `Sign In to ${selectedRoleLabel} Portal`}
           </button>
         </div>
       </form>

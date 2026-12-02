@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
-import medicalLicenses from '../../utils/medicalLicense.js';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -11,6 +10,7 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form Fields State
   const [formData, setFormData] = useState({
@@ -97,7 +97,7 @@ const Register = () => {
   const passwordStrength = getPasswordStrength(password);
 
   // Form Submit Handler
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     // Basic Validation
@@ -145,42 +145,42 @@ const Register = () => {
         setErrorMessage('Please enter your medical license number.');
         return;
       }
-      if (!medicalLicenses.includes(formData.licenseNumber.trim().toUpperCase())) {
-        setErrorMessage('Medical license number could not be verified.');
-        return;
-      }
+    } else if (isStaffRole && !formData.staffId.trim()) {
+      setErrorMessage('Please enter your employee ID.');
+      return;
     }
 
-    // Store in AuthContext
-    const result = registerUser({
-      role: isStaffRole ? 'staff' : selectedRole,
-      fullName: formData.fullName.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      password: password.trim(),
-      ...(selectedRole === 'patient' && {
-        bloodGroup: formData.bloodGroup,
-        gender: formData.gender,
-        dateOfBirth: formData.dateOfBirth,
-        emergencyPhone: formData.emergencyPhone,
-      }),
-      ...(selectedRole === 'doctor' && {
-        specialization: formData.specialization,
-        licenseNumber: formData.licenseNumber.trim().toUpperCase(),
-        qualifications: formData.qualifications,
-        experienceYears: formData.experienceYears,
-      }),
-      ...(isStaffRole && {
-        staffRole,
-        staffId: formData.staffId,
-      }),
-    });
-
-    if (!result.success) {
-      setErrorMessage(result.message);
-    } else {
+    setIsSubmitting(true);
+    try {
+      await registerUser({
+        role: isStaffRole ? 'staff' : selectedRole,
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        password,
+        ...(selectedRole === 'patient' && {
+          bloodGroup: formData.bloodGroup,
+          gender: formData.gender,
+          dateOfBirth: formData.dateOfBirth,
+          emergencyPhone: formData.emergencyPhone,
+        }),
+        ...(selectedRole === 'doctor' && {
+          specialization: formData.specialization,
+          licenseNumber: formData.licenseNumber.trim(),
+          qualifications: formData.qualifications,
+          experienceYears: formData.experienceYears,
+        }),
+        ...(isStaffRole && {
+          staffRole,
+          staffId: formData.staffId,
+        }),
+      });
       setErrorMessage('');
       navigate('/login');
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -454,7 +454,7 @@ const Register = () => {
                   name="licenseNumber"
                   value={formData.licenseNumber}
                   onChange={handleInputChange}
-                  placeholder="e.g. MED-REG-1001"
+                  placeholder="Enter your medical license or council number"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
                 />
               </div>
@@ -507,14 +507,19 @@ const Register = () => {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Employee ID
+                {selectedRole === 'receptionist' ? 'Receptionist ID' : 'Medical Staff ID'}
               </label>
               <input
                 type="text"
                 name="staffId"
                 value={formData.staffId}
                 onChange={handleInputChange}
-                placeholder="Optional"
+                placeholder={
+                  selectedRole === 'receptionist'
+                    ? 'Enter your receptionist ID'
+                    : 'Enter your medical staff ID'
+                }
+                required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
             </div>
@@ -673,15 +678,16 @@ const Register = () => {
         <div className="pt-2">
           <button
             type="submit"
+            disabled={isSubmitting}
             className="w-full rounded-lg bg-emerald-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-950 active:bg-black cursor-pointer"
           >
-            Create {selectedRole === 'patient'
+            {isSubmitting ? 'Creating account...' : `Create ${selectedRole === 'patient'
               ? 'Patient'
               : selectedRole === 'doctor'
                 ? 'Doctor'
                 : selectedRole === 'receptionist'
                   ? 'Receptionist'
-                  : 'Medical'} Account
+                  : 'Medical'} Account`}
           </button>
         </div>
       </form>
