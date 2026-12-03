@@ -1,19 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getRoleHomeRoute } from '../../utils/roleHomeRoute.js';
 
 const Login = () => {
   const { loginUser, currentUser } = useAuth();
+  const { state: routeState } = useLocation();
   const navigate = useNavigate();
+  const registration = routeState?.registration;
 
-  const [selectedRole, setSelectedRole] = useState('patient');
-  const [identifier, setIdentifier] = useState('');
+  const [selectedRole, setSelectedRole] = useState(registration?.role || 'patient');
+  const [identifier, setIdentifier] = useState(registration?.id || '');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+  const [statusMessage, setStatusMessage] = useState(() =>
+    registration
+      ? {
+          type: 'success',
+          text: `Account created. Your ${
+            registration.role === 'patient'
+              ? 'Patient'
+              : registration.role === 'doctor'
+                ? 'Doctor license'
+                : registration.role === 'receptionist'
+                  ? 'Receptionist'
+                  : 'Medical staff'
+          } ID is ${registration.id}. Sign in with your email or ID.`,
+        }
+      : { type: '', text: '' }
+  );
   const selectedRoleLabel = {
     patient: 'Patient',
     doctor: 'Doctor',
@@ -243,7 +260,9 @@ const Login = () => {
                   ? 'e.g. name@hospital.org or your receptionist ID'
                   : selectedRole === 'medical'
                     ? 'e.g. name@hospital.org or your medical staff ID'
-                  : 'e.g. name@hospital.org or MED-PT-100234'
+                    : selectedRole === 'doctor'
+                      ? 'e.g. name@hospital.org or your medical license ID'
+                      : 'e.g. name@hospital.org or MED-PAT-1001'
               }
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 transition"
             />

@@ -1,5 +1,6 @@
 const { promisify } = require('node:util');
 const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const Counter = require('../models/Counter');
 const User = require('../models/User');
 
 const scryptAsync = promisify(scrypt);
@@ -17,9 +18,28 @@ const verifyPassword = async (password, passwordHash) => {
   return expected.length === derivedKey.length && timingSafeEqual(expected, derivedKey);
 };
 
-const createPublicId = (role) => {
-  const prefix = role === 'patient' ? 'MED-PAT-' : 'MED-DOC-';
-  return `${prefix}${randomBytes(6).toString('hex').toUpperCase()}`;
+const createPatientId = async () => {
+  const incrementSequence = [{
+    $set: { value: { $add: [{ $ifNull: ['$value', 1000] }, 1] } },
+  }];
+  let counter;
+  try {
+    counter = await Counter.findOneAndUpdate(
+      { _id: 'patient' },
+      incrementSequence,
+      { upsert: true, new: true }
+    );
+  } catch (error) {
+    if (error.code !== 11000) {
+      throw error;
+    }
+    counter = await Counter.findOneAndUpdate(
+      { _id: 'patient' },
+      incrementSequence,
+      { new: true }
+    );
+  }
+  return `MED-PAT-${counter.value}`;
 };
 
 const toPublicUser = (user) => {
@@ -31,6 +51,7 @@ const toPublicUser = (user) => {
 const registerUser = async (userData) => {
   const passwordHash = await hashPassword(userData.password);
   const staffId = userData.staffId?.trim().toUpperCase();
+  const licenseNumber = userData.licenseNumber?.trim().toUpperCase();
   const user = await User.create({
     role: userData.role,
     fullName: userData.fullName.trim(),
@@ -41,12 +62,16 @@ const registerUser = async (userData) => {
     dateOfBirth: userData.dateOfBirth,
     emergencyPhone: userData.emergencyPhone,
     specialization: userData.specialization,
-    licenseNumber: userData.licenseNumber?.trim(),
+    licenseNumber,
     qualifications: userData.qualifications,
     experienceYears: userData.experienceYears,
     staffRole: userData.staffRole,
     staffId: staffId || undefined,
-    publicId: userData.role === 'staff' ? staffId : createPublicId(userData.role),
+    publicId: userData.role === 'staff'
+      ? staffId
+      : userData.role === 'doctor'
+        ? licenseNumber
+        : await createPatientId(),
     passwordHash,
   });
 

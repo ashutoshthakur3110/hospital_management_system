@@ -152,7 +152,7 @@ const Register = () => {
 
     setIsSubmitting(true);
     try {
-      await registerUser({
+      const result = await registerUser({
         role: isStaffRole ? 'staff' : selectedRole,
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
@@ -176,7 +176,14 @@ const Register = () => {
         }),
       });
       setErrorMessage('');
-      navigate('/login');
+      navigate('/login', {
+        state: {
+          registration: {
+            id: result.user.id,
+            role: selectedRole,
+          },
+        },
+      });
     } catch (error) {
       setErrorMessage(error.message);
     } finally {
@@ -447,7 +454,7 @@ const Register = () => {
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1">
-                  Medical License / Council No. <span className="text-rose-500">*</span>
+                  Doctor ID (Medical License / Council No.) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"

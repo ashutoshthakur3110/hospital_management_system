@@ -31,18 +31,24 @@ const PatientComponent = () => {
   const careProviders = registeredUsers.filter(
     (user) => user.role === 'doctor' || user.staffRole === 'pharmacy'
   );
-  const doctors = careProviders.filter((user) => user.role === 'doctor');
-  const pharmacists = careProviders.filter(
-    (user) => user.staffRole === 'pharmacy'
+  const registeredDoctors = careProviders.filter(
+    (user) => user.role === 'doctor'
   );
-  const consultationDoctors = [
+  const doctors = [
     ...doctorDirectory.map((doctor) => ({
       id: doctor.id,
       fullName: doctor.name,
       specialization: doctor.specialty,
     })),
-    ...doctors,
+    ...registeredDoctors,
   ];
+  const pharmacists = careProviders.filter(
+    (user) => user.staffRole === 'pharmacy'
+  );
+  const patientConsultations = consultationRequests.filter(
+    (request) => request.patientId === currentUser?.id
+  );
+  const consultationDoctors = doctors;
 
   if (
     pathname !== '/patient' &&
@@ -63,9 +69,7 @@ const PatientComponent = () => {
   } else if (activeSection?.id === 'consultations') {
     pageContent = (
       <PatientConsultations
-        requests={consultationRequests.filter(
-          (request) => request.patientId === currentUser?.id
-        )}
+        requests={patientConsultations}
       />
     );
   } else if (isMessagesPage) {
@@ -80,6 +84,9 @@ const PatientComponent = () => {
       <PatientOverview
         doctors={doctors}
         pharmacists={pharmacists}
+        currentUser={currentUser}
+        requests={patientConsultations}
+        medicalHistory={medicalHistory}
       />
     );
   }
